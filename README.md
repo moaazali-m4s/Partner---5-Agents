@@ -31,7 +31,7 @@ Customer types in simulator
    v
 Supabase Postgres  --trigger + pg_net-->  n8n /webhook/customer-message
                                             Confirm / Cancel -> update order
-                                            Doubt            -> Objection Handler (Gemini embedding + match_knowledge)
+                                            Doubt            -> Objection Handler (OpenAI embedding + match_knowledge)
                                             Confirmed        -> Address Agent
 
 Courier payment  --Next.js /api/simulate/payment-->  n8n /webhook/courier-payment -> Settlement Agent
@@ -40,7 +40,7 @@ Courier payment  --Next.js /api/simulate/payment-->  n8n /webhook/courier-paymen
 - Frontend: Next.js (App Router), TypeScript, Tailwind, deployed on Vercel
 - Data, auth, realtime, vectors, triggers, storage, cron: Supabase
 - Agent orchestration: n8n (`n8n/nightshift-workflow.json`)
-- AI: Google Gemini (`gemini-2.5-flash`, embeddings `gemini-embedding-001` at 768 dimensions)
+- AI: OpenAI (chat `gpt-4.1-mini`, embeddings `text-embedding-3-small` at 768 dimensions), both configurable
 
 The browser never calls n8n. Saving an order or a customer message in Postgres is what starts the agents.
 
@@ -72,8 +72,8 @@ npm run dev
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase anon (publishable) key |
 | `N8N_BASE_URL` | e.g. `https://yourname.app.n8n.cloud`, no trailing slash |
 | `N8N_WEBHOOK_SECRET` | Long random string, same as the Vault secret and the n8n Config node |
-| `GEMINI_API_KEY` | Server only, used to embed knowledge entries |
-| `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-001` |
+| `OPENAI_API_KEY` | Server only, used to embed knowledge entries |
+| `OPENAI_EMBEDDING_MODEL` | `text-embedding-3-small` (must match `embeddingModel` in n8n) |
 
 ### Database
 
@@ -84,10 +84,10 @@ npm run dev
 ### n8n
 
 1. Create a workflow, choose Import from file, select `n8n/nightshift-workflow.json`.
-2. Open the **Config** node and fill in `supabaseUrl`, `supabaseKey` (service role key), `geminiKey`, `geminiModel`, `embeddingModel`, `webhookSecret`, `defaultStoreId` (copy it from the Settings page) and `followupMinutes` (`1` for a quick demo).
+2. Open the **Config** node and fill in `supabaseUrl`, `supabaseKey` (service role key), `openaiKey`, `chatModel`, `embeddingModel`, `webhookSecret`, `defaultStoreId` (copy it from the Settings page) and `followupMinutes` (`1` for a quick demo).
 3. Activate the workflow. Triggers use the production `/webhook/` URLs.
 
-Every agent is a Code node that calls Supabase REST and Gemini REST directly. The Message Router loops between the Objection Handler and the Address Agent until one of them finishes the turn, and every flow ends in the same write chain: Result, Patch Order, Insert Message, Log Event, Insert Settlement.
+Every agent is a Code node that calls Supabase REST and the OpenAI API directly. The Message Router loops between the Objection Handler and the Address Agent until one of them finishes the turn, and every flow ends in the same write chain: Result, Patch Order, Insert Message, Log Event, Insert Settlement.
 
 ## What is simulated
 

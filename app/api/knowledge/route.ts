@@ -8,24 +8,20 @@ const docText = (e: Entry) => `${e.title}\n${e.content}`;
 
 // Must use the same model and dimensions as the Objection Handler's query embedding in n8n.
 async function embed(entries: Entry[]): Promise<number[][]> {
-  const key = process.env.GEMINI_API_KEY;
-  if (!key) throw new Error("GEMINI_API_KEY is not set");
-  const model = process.env.GEMINI_EMBEDDING_MODEL || "gemini-embedding-001";
-  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:batchEmbedContents`, {
+  const key = process.env.OPENAI_API_KEY;
+  if (!key) throw new Error("OPENAI_API_KEY is not set");
+  const res = await fetch("https://api.openai.com/v1/embeddings", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "x-goog-api-key": key },
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${key}` },
     body: JSON.stringify({
-      requests: entries.map((e) => ({
-        model: `models/${model}`,
-        content: { parts: [{ text: docText(e) }] },
-        taskType: "RETRIEVAL_DOCUMENT",
-        outputDimensionality: 768,
-      })),
+      model: process.env.OPENAI_EMBEDDING_MODEL || "text-embedding-3-small",
+      input: entries.map(docText),
+      dimensions: 768,
     }),
   });
-  if (!res.ok) throw new Error(`Gemini embedding failed (${res.status})`);
-  const json = (await res.json()) as { embeddings: { values: number[] }[] };
-  return json.embeddings.map((e) => e.values);
+  if (!res.ok) throw new Error(`OpenAI embedding failed (${res.status})`);
+  const json = (await res.json()) as { data: { index: number; embedding: number[] }[] };
+  return json.data.sort((a, b) => a.index - b.index).map((d) => d.embedding);
 }
 
 export async function POST(req: Request) {
