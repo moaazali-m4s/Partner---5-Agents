@@ -171,6 +171,12 @@ create policy "owner manages knowledge" on knowledge_base
   for all using (store_id in (select id from stores where owner_id = auth.uid()))
   with check (store_id in (select id from stores where owner_id = auth.uid()));
 
+-- Newer Supabase projects do not grant table access to the API roles automatically.
+-- RLS above still limits each owner to their own rows; n8n uses service_role.
+grant usage on schema public to anon, authenticated, service_role;
+grant select, insert, update, delete on all tables in schema public to authenticated, service_role;
+grant execute on function match_knowledge(extensions.vector, uuid, int, float) to authenticated, service_role;
+
 -- Realtime
 alter publication supabase_realtime add table orders, messages, agent_events, settlements;
 
