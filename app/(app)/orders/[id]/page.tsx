@@ -109,7 +109,13 @@ export default function OrderDetailPage() {
               {ADDRESS_FIELDS.map(([key, label]) => (
                 <div key={key} className="contents">
                   <dt className="text-muted">{label}</dt>
-                  <dd>{(order[key] as string) || <span className="text-muted">Missing</span>}</dd>
+                  <dd>
+                    {(order[key] as string)?.toLowerCase() === "none" ? (
+                      <span className="text-muted">None</span>
+                    ) : (
+                      (order[key] as string) || <span className="text-muted">Missing</span>
+                    )}
+                  </dd>
                 </div>
               ))}
             </dl>
