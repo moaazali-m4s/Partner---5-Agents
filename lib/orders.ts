@@ -23,6 +23,12 @@ export type Order = {
   preferred_language: string | null;
   status: string;
   shopify_sync_status: string;
+  confirmed_at: string | null;
+  address_verified_at: string | null;
+  cancelled_at: string | null;
+  fulfilled_at: string | null;
+  delivered_at: string | null;
+  paid_at: string | null;
   created_at: string;
   updated_at: string;
 };
