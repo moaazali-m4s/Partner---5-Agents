@@ -34,9 +34,9 @@ export const SAMPLE_ORDERS: Record<
 };
 
 export const QUICK_ORDERS: { sample: SampleKey; label: string }[] = [
-  { sample: "incomplete", label: "New order, incomplete address" },
-  { sample: "partial", label: "New order, partial address" },
-  { sample: "complete", label: "New order, complete address" },
+  { sample: "incomplete", label: "New order, incomplete address (Ahmed)" },
+  { sample: "partial", label: "New order, partial address (Sana)" },
+  { sample: "complete", label: "New order, complete address (Bilal)" },
 ];
 
 export const QUICK_REPLIES: { group: string; items: string[] }[] = [
